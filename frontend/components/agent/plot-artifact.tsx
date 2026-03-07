@@ -6,6 +6,7 @@ import { useTheme } from "next-themes"
 import type { ComponentType, CSSProperties } from "react"
 import { useMemo } from "react"
 
+import { toApiArtifactUrl } from "@/lib/agent/artifact-url"
 import type { PlotArtifactViewModel } from "@/lib/agent/types"
 
 const Plot = dynamic(() => import("react-plotly.js"), {
@@ -32,7 +33,7 @@ interface NormalizedPlotSpec {
 export function PlotArtifact({ artifact }: PlotArtifactProps) {
   const { resolvedTheme } = useTheme()
   const chartSpec = normalizePlotlySpec(artifact.plotSpec)
-  const plotUrl = resolveArtifactUrl(artifact.url)
+  const plotUrl = toApiArtifactUrl(artifact.url)
   const traceCount = Array.isArray(chartSpec?.data) ? chartSpec.data.length : null
   const isDarkTheme = resolvedTheme === "dark"
   const palette = useMemo(
@@ -173,19 +174,6 @@ function normalizePlotlySpec(
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value)
-}
-
-function resolveArtifactUrl(url: string | undefined): string | null {
-  if (!url) {
-    return null
-  }
-
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    return url
-  }
-
-  const baseUrl = process.env.NEXT_PUBLIC_AGENT_API_BASE_URL ?? "http://localhost:8000"
-  return `${baseUrl}${url.startsWith("/") ? url : `/${url}`}`
 }
 
 function mergeThemedLayout(

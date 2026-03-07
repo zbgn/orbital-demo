@@ -4,6 +4,7 @@ import { FinalAnswer } from "@/components/agent/final-answer"
 import { PlotArtifact } from "@/components/agent/plot-artifact"
 import { TableArtifact } from "@/components/agent/table-artifact"
 import { ThinkingBlock } from "@/components/agent/thinking-block"
+import { toApiArtifactUrl } from "@/lib/agent/artifact-url"
 import { assertNever } from "@/lib/agent/events"
 import type { AgentRunState, ArtifactViewModel } from "@/lib/agent/types"
 
@@ -60,16 +61,17 @@ function renderArtifact(artifact: ArtifactViewModel) {
       return <TableArtifact key={artifact.id} artifact={artifact} />
     case "plot":
       return <PlotArtifact key={artifact.id} artifact={artifact} />
-    case "file":
+    case "file": {
+      const fileUrl = toApiArtifactUrl(artifact.url)
       return (
         <section key={artifact.id} className="rounded-xl border border-border/80 bg-card/70 p-4">
           <h3 className="text-sm font-semibold">{artifact.title}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
             File artifact from `{artifact.sourceTool}`
           </p>
-          {artifact.url ? (
+          {fileUrl ? (
             <a
-              href={artifact.url}
+              href={fileUrl}
               target="_blank"
               rel="noreferrer"
               className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
@@ -79,6 +81,7 @@ function renderArtifact(artifact: ArtifactViewModel) {
           ) : null}
         </section>
       )
+    }
     default:
       return assertNever(artifact)
   }

@@ -71,6 +71,12 @@ Table normalization (`lib/agent/types.ts`) supports both backend payload forms:
 
 Plot rendering uses Plotly JSON (`react-plotly.js`) and does not rely on unsafe HTML rendering.
 
+Artifact files are served through the frontend API proxy route:
+
+- `GET /api/artifact-file?url=<encoded-backend-artifact-url>`
+- The route proxies to backend artifact storage using `AGENT_API_INTERNAL_BASE_URL`
+- UI components use this proxy for CSV preview fetches, plot iframe URLs, and file download links
+
 ## Key Paths
 
 - `app/page.tsx` entry
