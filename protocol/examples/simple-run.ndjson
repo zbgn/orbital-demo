@@ -1,0 +1,4 @@
+{"protocol_version":"v1","event_id":"evt_01","run_id":"run_simple_001","timestamp":"2026-03-07T16:00:00Z","type":"thinking_start","payload":{"message":"Starting"}}
+{"protocol_version":"v1","event_id":"evt_02","run_id":"run_simple_001","timestamp":"2026-03-07T16:00:00.100Z","type":"thinking_delta","payload":{"text":"Analyzing question... "}}
+{"protocol_version":"v1","event_id":"evt_03","run_id":"run_simple_001","timestamp":"2026-03-07T16:00:00.250Z","type":"thinking_end","payload":{"summary":"Reasoning complete"}}
+{"protocol_version":"v1","event_id":"evt_04","run_id":"run_simple_001","timestamp":"2026-03-07T16:00:00.300Z","type":"final_answer","payload":{"answer":"The dataset contains 4 CSV files ready for analysis.","artifact_ids":[]}}

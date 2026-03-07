@@ -1,0 +1,5 @@
+{"protocol_version":"v1","event_id":"evt_11","run_id":"run_tool_001","timestamp":"2026-03-07T16:05:00Z","type":"thinking_start","payload":{"message":"Starting"}}
+{"protocol_version":"v1","event_id":"evt_12","run_id":"run_tool_001","timestamp":"2026-03-07T16:05:00.120Z","type":"tool_call_start","payload":{"tool_name":"query_data","arguments":{"question":"Top 3 segments by revenue"}}}
+{"protocol_version":"v1","event_id":"evt_13","run_id":"run_tool_001","timestamp":"2026-03-07T16:05:00.500Z","type":"tool_call_result","payload":{"tool_name":"query_data","success":true,"output":{"rows":3,"columns":["segment","revenue"]}}}
+{"protocol_version":"v1","event_id":"evt_14","run_id":"run_tool_001","timestamp":"2026-03-07T16:05:00.650Z","type":"thinking_end","payload":{"summary":"Reasoning complete"}}
+{"protocol_version":"v1","event_id":"evt_15","run_id":"run_tool_001","timestamp":"2026-03-07T16:05:00.700Z","type":"final_answer","payload":{"answer":"Enterprise leads revenue, followed by Mid-market and SMB.","artifact_ids":[]}}
