@@ -64,7 +64,9 @@ function renderArtifact(artifact: ArtifactViewModel) {
       return (
         <section key={artifact.id} className="rounded-xl border border-border/80 bg-card/70 p-4">
           <h3 className="text-sm font-semibold">{artifact.title}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">File artifact from `{artifact.sourceTool}`</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            File artifact from `{artifact.sourceTool}`
+          </p>
           {artifact.url ? (
             <a
               href={artifact.url}

@@ -134,7 +134,9 @@ export function parseAgentEvent(value: unknown): AgentEvent {
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
     const where = issue?.path.length ? issue.path.join(".") : "event"
-    throw new Error(`Invalid agent event at '${where}': ${issue?.message ?? "unknown validation error"}`)
+    throw new Error(
+      `Invalid agent event at '${where}': ${issue?.message ?? "unknown validation error"}`,
+    )
   }
 
   return parsed.data

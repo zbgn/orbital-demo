@@ -2,9 +2,8 @@
 
 import { Sparkle } from "lucide-react"
 import { useEffect, useRef } from "react"
-
-import { PromptBox } from "@/components/agent/prompt-box"
 import { AgentTrace } from "@/components/agent/agent-trace"
+import { PromptBox } from "@/components/agent/prompt-box"
 import { Button } from "@/components/ui/button"
 import { useAgentStream } from "@/hooks/use-agent-stream"
 
@@ -20,7 +19,7 @@ export function AgentChat() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })
-  }, [state.events.length, state.status])
+  }, [])
 
   return (
     <main className="relative min-h-svh overflow-hidden">
@@ -38,7 +37,12 @@ export function AgentChat() {
           {state.status === "idle" ? (
             <div className="mt-3 flex flex-wrap gap-2">
               {EXAMPLE_PROMPTS.map((prompt) => (
-                <Button key={prompt} variant="outline" size="sm" onClick={() => void startRun(prompt)}>
+                <Button
+                  key={prompt}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void startRun(prompt)}
+                >
                   {prompt}
                 </Button>
               ))}
@@ -52,7 +56,12 @@ export function AgentChat() {
         </section>
 
         <div className="sticky bottom-0 mt-4 border-t border-border/70 bg-background/70 pt-4 backdrop-blur supports-[backdrop-filter]:bg-background/40">
-          <PromptBox status={state.status} onSubmit={startRun} onCancel={cancelRun} onReset={resetRun} />
+          <PromptBox
+            status={state.status}
+            onSubmit={startRun}
+            onCancel={cancelRun}
+            onReset={resetRun}
+          />
         </div>
       </div>
     </main>

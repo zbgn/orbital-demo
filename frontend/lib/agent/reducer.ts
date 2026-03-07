@@ -1,13 +1,9 @@
-import {
-  type AgentEvent,
-  type ProtocolVersion,
-  assertNever,
-} from "@/lib/agent/events"
+import { type AgentEvent, assertNever, type ProtocolVersion } from "@/lib/agent/events"
 import {
   type AgentRunState,
   type ArtifactViewModel,
-  type ToolCallViewModel,
   normalizeArtifactToViewModel,
+  type ToolCallViewModel,
 } from "@/lib/agent/types"
 
 type ReducerAction =
@@ -125,9 +121,9 @@ function deriveAgentViewState(events: AgentEvent[]) {
         break
       }
       case "tool_call_result": {
-        const call = [...toolCalls].reverse().find(
-          (item) => item.name === event.payload.tool_name && item.status === "running",
-        )
+        const call = [...toolCalls]
+          .reverse()
+          .find((item) => item.name === event.payload.tool_name && item.status === "running")
 
         if (call) {
           call.status = event.payload.success ? "success" : "error"

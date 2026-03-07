@@ -138,7 +138,11 @@ function asRowArray(value: unknown): Record<string, unknown>[] {
   const columns = record.columns
   const rows = record.rows
 
-  if (!Array.isArray(columns) || !Array.isArray(rows) || !columns.every((col) => typeof col === "string")) {
+  if (
+    !Array.isArray(columns) ||
+    !Array.isArray(rows) ||
+    !columns.every((col) => typeof col === "string")
+  ) {
     return []
   }
 

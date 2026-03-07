@@ -19,7 +19,9 @@ export function FinalAnswer({ answer }: FinalAnswerProps) {
           components={{
             p: ({ children }) => <p className="my-2 text-sm leading-relaxed">{children}</p>,
             code: ({ children }) => (
-              <code className="rounded bg-background/60 px-1 py-0.5 font-mono text-xs">{children}</code>
+              <code className="rounded bg-background/60 px-1 py-0.5 font-mono text-xs">
+                {children}
+              </code>
             ),
             pre: ({ children }) => (
               <pre className="my-3 overflow-x-auto rounded-md border bg-background/70 p-3 text-xs">

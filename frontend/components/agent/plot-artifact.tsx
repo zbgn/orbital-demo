@@ -2,9 +2,9 @@
 
 import { AreaChart } from "lucide-react"
 import dynamic from "next/dynamic"
-import type { CSSProperties, ComponentType } from "react"
-import { useMemo } from "react"
 import { useTheme } from "next-themes"
+import type { ComponentType, CSSProperties } from "react"
+import { useMemo } from "react"
 
 import type { PlotArtifactViewModel } from "@/lib/agent/types"
 
@@ -102,7 +102,9 @@ export function PlotArtifact({ artifact }: PlotArtifactProps) {
           <AreaChart className="size-4 text-primary" />
           <div>
             <h3 className="text-sm font-semibold">{artifact.title}</h3>
-            <p className="text-xs text-muted-foreground">Plot artifact from `{artifact.sourceTool}`</p>
+            <p className="text-xs text-muted-foreground">
+              Plot artifact from `{artifact.sourceTool}`
+            </p>
           </div>
         </div>
         {plotUrl ? (
@@ -143,9 +145,7 @@ export function PlotArtifact({ artifact }: PlotArtifactProps) {
               className="h-[420px] w-full rounded-md border bg-background"
               sandbox="allow-scripts allow-same-origin"
             />
-            <p className="text-xs text-muted-foreground">
-              Rendered from backend artifact URL.
-            </p>
+            <p className="text-xs text-muted-foreground">Rendered from backend artifact URL.</p>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
@@ -157,7 +157,9 @@ export function PlotArtifact({ artifact }: PlotArtifactProps) {
   )
 }
 
-function normalizePlotlySpec(value: Record<string, unknown> | undefined): NormalizedPlotSpec | null {
+function normalizePlotlySpec(
+  value: Record<string, unknown> | undefined,
+): NormalizedPlotSpec | null {
   if (!value || !isRecord(value)) {
     return null
   }
@@ -250,8 +252,8 @@ function applyThemeToTraceColors(data: unknown[], palette: string[]): unknown[] 
       }
     }
 
-    if (shouldReplaceColor(themed["fillcolor"])) {
-      themed["fillcolor"] = targetColor
+    if (shouldReplaceColor(themed.fillcolor)) {
+      themed.fillcolor = targetColor
     }
 
     return themed
