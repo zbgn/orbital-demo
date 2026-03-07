@@ -44,19 +44,23 @@ async def visualize(
         exec(code, namespace)
 
         safe_title = re.sub(r"[^\w\s-]", "", title).strip().replace(" ", "_").lower()
-        os.makedirs("output", exist_ok=True)
+        output_dir = os.getenv("APP_OUTPUT_DIR", "output")
+        os.makedirs(output_dir, exist_ok=True)
 
         if result_type == "figure":
             fig = namespace.get("fig")
             if fig is None:
                 return "Error: Code must create a 'fig' variable (plotly Figure)."
 
-            filepath = f"output/{safe_title}.html"
+            filepath = os.path.join(output_dir, f"{safe_title}.html")
+            json_path = os.path.join(output_dir, f"{safe_title}.json")
             fig.write_html(filepath)
+            fig.write_json(json_path)
 
             return (
                 f"Figure created: {title}\n"
                 f"Saved to: {filepath}\n"
+                f"Saved JSON to: {json_path}\n"
                 f"Type: {type(fig).__name__}\n"
                 f"Traces: {len(fig.data)}"
             )
@@ -64,7 +68,7 @@ async def visualize(
         elif result_type == "table":
             result = namespace.get("result", df)
 
-            filepath = f"output/{safe_title}.csv"
+            filepath = os.path.join(output_dir, f"{safe_title}.csv")
             result.to_csv(filepath, index=False)
 
             return (
