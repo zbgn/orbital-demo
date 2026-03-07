@@ -1,128 +1,10 @@
-# Case Technique — Développeur Full Stack
+# Orbital Demo
 
-## Contexte
+Full-stack data analyst agent with real-time streaming.
 
-Tu reçois un **agent d'analyse de données** qui fonctionne en mode CLI (terminal).
+You ask a question, the backend streams thinking/tool events over SSE, and the frontend renders trace + artifacts (tables/plots) as they arrive.
 
-L'agent peut :
-
-- Répondre à des questions sur des données en générant du **SQL** (via DuckDB)
-- Créer des **visualisations** avec Plotly
-- Expliquer son **raisonnement** (balises `<thinking>`)
-- Enchaîner les étapes automatiquement via des **tool calls**
-
-L'agent est construit avec [PydanticAI](https://ai.pydantic.dev/).
-
----
-
-## Objectif
-
-**Transformer cet agent CLI en une application web complète.**
-
-L'utilisateur doit pouvoir poser des questions dans une interface web et voir en temps réel :
-
-1. Le **raisonnement** de l'agent (thinking) — affiché progressivement
-2. Les **appels d'outils** (tool calls) — nom, arguments, résultat
-3. Les **visualisations** Plotly / tableaux de données
-4. La **réponse finale** de l'agent
-
----
-
-## Ce qui est fourni
-
-```
-case_fullstack/
-├── agent/
-│   ├── agent.py              # Création de l'agent PydanticAI
-│   ├── context.py            # Contexte injecté dans les tools
-│   ├── prompt.py             # System prompt
-│   └── tools/
-│       ├── query_data.py     # Exécution SQL via DuckDB
-│       └── visualize.py      # Création de visualisations Plotly
-├── data/                     # Fichiers CSV (tes données de test)
-├── output/                   # Visualisations générées
-├── main.py                   # Script CLI de démonstration
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-├── .env.example
-└── README.md
-```
-
----
-
-## Setup
-
-```bash
-# 1. Configurer la clé API
-cp .env.example .env
-# Éditer .env avec ta clé API
-
-# 2. Ajouter des fichiers CSV dans data/
-
-# 3. Lancer le CLI via Docker
-docker compose run --rm agent
-```
-
-> Le volume `data/` est monté dans le container — tu peux ajouter/modifier des CSV sans rebuild.
-> Les visualisations générées sont dans `output/`.
-
----
-
-## Ce qui est attendu
-
-### Minimum requis
-
-- [ ] **Backend API** avec endpoint de streaming (SSE ou WebSocket)
-- [ ] **Frontend web** avec :
-  - [ ] Champ texte pour poser des questions
-  - [ ] Affichage **streaming** du thinking (collapsible/dépliable)
-  - [ ] Affichage des **tool calls** (nom de l'outil, arguments, résultat)
-  - [ ] Rendu des **visualisations Plotly** (graphiques interactifs)
-  - [ ] Rendu des **tableaux** de données
-- [ ] **Code propre** et structuré
-
----
-
-## Stack technique
-
-- **Backend** : FastAPI 
-- **Frontend** : Libre React
-- **Streaming** : SSE ou WebSocket (à ton choix)
-
----
-
-## Critères d'évaluation
-
-| Critère | Description |
-|---------|-------------|
-| **Fonctionnalité** | Le streaming fonctionne, le thinking s'affiche en temps réel, les tool calls sont visibles, les visualisations s'affichent |
-| **Code** | Propre, structuré, lisible, bien découpé |
-| **UX** | L'expérience utilisateur est fluide et intuitive |
-| **Architecture** | Bonne séparation frontend / backend, gestion des états cohérente |
-
----
-
-## Ressources utiles
-
-- [PydanticAI — Documentation](https://ai.pydantic.dev/)
-- [PydanticAI — Streaming](https://ai.pydantic.dev/streaming/)
-- [PydanticAI — Tools](https://ai.pydantic.dev/tools/)
-- [Plotly.js — React integration](https://plotly.com/javascript/react/)
-- [FastAPI — Streaming Response](https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse)
-- [Server-Sent Events (SSE)](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)
-
----
-
-## DevOps Quickstart
-
-### Pré-requis
-
-- Docker + Docker Compose
-- Python + `uv` (pour exécution locale hors Docker)
-- Node 22+ (pour frontend hors Docker)
-
-### Démarrage local (recommandé)
+## Quick start
 
 ```bash
 cp .env.example .env
@@ -132,7 +14,7 @@ docker compose up --build
 - Frontend: `http://localhost:3000`
 - Backend: `http://localhost:8000`
 
-### Commandes utiles
+## Useful commands
 
 ```bash
 make install
@@ -143,20 +25,28 @@ make docker-up
 make docker-down
 ```
 
-### CI/CD
+## Codebase map
 
-- CI principale: `.github/workflows/ci.yml`
-- Build & push images (tag `v*`): `.github/workflows/docker-release.yml`
+- `backend/app/main.py`: composition root (FastAPI + wiring)
+- `backend/app/api/`: HTTP routes and SSE endpoint (`POST /agent/run`)
+- `backend/app/streaming/`: stream lifecycle helpers
+- `backend/app/domain/`: core models/contracts
+- `backend/app/application/`: run orchestration use cases
+- `backend/app/services/` and `backend/app/agent/`: infrastructure adapters
+- `frontend/app/page.tsx`: main UI entry
+- `frontend/components/agent/`: chat, trace, and artifact UI blocks
+- `frontend/hooks/use-agent-stream.ts`: live stream lifecycle
+- `frontend/lib/agent/events.ts`: protocol validation/parsing
+- `frontend/lib/agent/reducer.ts`: event-log driven UI state
+- `protocol/events.md`: source of truth for event contract (`v1`)
 
-Notes:
+## Design choices
 
-- Les images backend/frontend utilisent des stages `dev` et `prod`.
-- Les secrets ne sont pas embarqués dans les images; ils passent via variables d'environnement.
+- SSE over WebSockets: stream is server-to-client only, so SSE keeps transport simple and reliable.
+- Typed event protocol: backend and frontend share a versioned contract (`v1`) to keep rendering deterministic.
+- Artifact-first UI: tables/plots/files are explicit artifacts, not embedded blobs, which makes replay and rendering cleaner.
 
-### Contrat de protocole (stream d'evenements)
+## Notes
 
-- Source de verite: `protocol/events.md`
-- Exemples de streams:
-  - `protocol/examples/simple-run.ndjson`
-  - `protocol/examples/tool-run.ndjson`
-  - `protocol/examples/artifact-run.ndjson`
+- Architecture is intentionally hexagonal-ish on the backend so domain/use cases stay decoupled from transport.
+- Artifacts are first-class (`table`, `plot`, `file`) and can be replayed from saved event streams in dev.
