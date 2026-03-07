@@ -8,9 +8,16 @@ output/
 # Python
 __pycache__/
 *.pyc
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.replay/
 
 # Env
 .env
 .venv/
 
 output/
+
+# Node modules
+node_modules/

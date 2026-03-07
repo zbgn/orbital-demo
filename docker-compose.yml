@@ -1,10 +1,77 @@
 services:
-  agent:
-    build: .
-    stdin_open: true
-    tty: true
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: dev
     env_file:
       - .env
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      APP_REPLAY_ENABLED: ${APP_REPLAY_ENABLED:-true}
+      APP_REPLAY_DIR: ${APP_REPLAY_DIR:-/workspace/backend/.replay}
+      APP_DATA_DIR: ${APP_DATA_DIR:-/workspace/data}
+      APP_OUTPUT_DIR: ${APP_OUTPUT_DIR:-/workspace/output}
+      UV_PROJECT_ENVIRONMENT: /workspace/.venv
+    command:
+      - sh
+      - -lc
+      - |
+        if [ ! -x "/workspace/.venv/bin/python" ]; then
+          uv venv --clear /workspace/.venv
+        fi
+        uv sync --frozen --dev
+        uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
-      - ./data:/app/data
-      - ./output:/app/output
+      - ./backend:/workspace/backend
+      - ./agent:/workspace/agent
+      - ./data:/workspace/data
+      - ./output:/workspace/output
+      - backend_venv:/workspace/.venv
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: dev
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      AGENT_API_INTERNAL_BASE_URL: ${AGENT_API_INTERNAL_BASE_URL:-http://backend:8000}
+      NEXT_PUBLIC_AGENT_API_BASE_URL: ${NEXT_PUBLIC_AGENT_API_BASE_URL:-http://localhost:8000}
+    command:
+      - sh
+      - -lc
+      - |
+        LOCK_HASH="$$(sha256sum package-lock.json | awk '{print $$1}')"
+        INSTALLED_HASH_FILE="node_modules/.package-lock-hash"
+
+        if [ ! -d "node_modules" ] || [ ! -f "$$INSTALLED_HASH_FILE" ] || [ "$$(cat "$$INSTALLED_HASH_FILE")" != "$$LOCK_HASH" ]; then
+          npm ci
+          echo "$$LOCK_HASH" > "$$INSTALLED_HASH_FILE"
+        fi
+
+        npm run dev -- --hostname 0.0.0.0 --port 3000
+    volumes:
+      - ./frontend:/workspace/frontend
+      - frontend_node_modules:/workspace/frontend/node_modules
+      - frontend_next:/workspace/frontend/.next
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  backend_venv:
+  frontend_node_modules:
+  frontend_next:

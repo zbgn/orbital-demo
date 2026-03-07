@@ -111,3 +111,52 @@ docker compose run --rm agent
 - [Plotly.js — React integration](https://plotly.com/javascript/react/)
 - [FastAPI — Streaming Response](https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse)
 - [Server-Sent Events (SSE)](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)
+
+---
+
+## DevOps Quickstart
+
+### Pré-requis
+
+- Docker + Docker Compose
+- Python + `uv` (pour exécution locale hors Docker)
+- Node 22+ (pour frontend hors Docker)
+
+### Démarrage local (recommandé)
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+- Frontend: `http://localhost:3000`
+- Backend: `http://localhost:8000`
+
+### Commandes utiles
+
+```bash
+make install
+make lint
+make typecheck
+make test
+make docker-up
+make docker-down
+```
+
+### CI/CD
+
+- CI principale: `.github/workflows/ci.yml`
+- Build & push images (tag `v*`): `.github/workflows/docker-release.yml`
+
+Notes:
+
+- Les images backend/frontend utilisent des stages `dev` et `prod`.
+- Les secrets ne sont pas embarqués dans les images; ils passent via variables d'environnement.
+
+### Contrat de protocole (stream d'evenements)
+
+- Source de verite: `protocol/events.md`
+- Exemples de streams:
+  - `protocol/examples/simple-run.ndjson`
+  - `protocol/examples/tool-run.ndjson`
+  - `protocol/examples/artifact-run.ndjson`

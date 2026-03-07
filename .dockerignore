@@ -1,0 +1,26 @@
+.git
+.github
+.vscode
+
+# Python
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/.venv
+**/.replay
+**/*.pyc
+
+# Node
+**/node_modules
+**/.next
+**/coverage
+
+# OS / editors
+**/.DS_Store
+**/Thumbs.db
+**/*.log
+
+# Local artifacts
+data
+output
