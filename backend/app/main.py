@@ -44,4 +44,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(router)
-app.mount("/output", StaticFiles(directory=str(get_settings().output_dir), check_dir=False), name="output")
+app.mount(
+    "/output", StaticFiles(directory=str(get_settings().output_dir), check_dir=False), name="output"
+)

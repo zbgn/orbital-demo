@@ -42,7 +42,9 @@ class RunAgentUseCase:
                     await self._replay_store.save_event(event)
                     yield event
             except Exception as exc:  # defensive boundary
-                error = make_error_event(run_id=run_id, message=str(exc), code="agent_runtime_error")
+                error = make_error_event(
+                    run_id=run_id, message=str(exc), code="agent_runtime_error"
+                )
                 await self._replay_store.save_event(error)
                 yield error
             finally:

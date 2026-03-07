@@ -51,7 +51,9 @@ def _chunk_segment(segment: str, *, max_chunk_chars: int) -> list[str]:
             if current:
                 out.append(current)
                 current = ""
-            out.extend([token[i : i + max_chunk_chars] for i in range(0, len(token), max_chunk_chars)])
+            out.extend(
+                [token[i : i + max_chunk_chars] for i in range(0, len(token), max_chunk_chars)]
+            )
             continue
 
         if current and len(current) + len(token) > max_chunk_chars:

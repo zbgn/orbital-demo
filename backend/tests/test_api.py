@@ -27,7 +27,9 @@ def _parse_sse_events(raw_text: str) -> list[dict[str, object]]:
         chunk = chunk.strip()
         if not chunk:
             continue
-        data_lines = [line[len("data: ") :] for line in chunk.splitlines() if line.startswith("data: ")]
+        data_lines = [
+            line[len("data: ") :] for line in chunk.splitlines() if line.startswith("data: ")
+        ]
         if not data_lines:
             continue
         events.append(json.loads("\n".join(data_lines)))

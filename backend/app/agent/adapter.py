@@ -102,7 +102,9 @@ class AgentAdapter:
                 yield event
             return
 
-        yield ThinkingStartEvent(run_id=ctx.run_id, payload=ThinkingStartPayload(message="Starting"))
+        yield ThinkingStartEvent(
+            run_id=ctx.run_id, payload=ThinkingStartPayload(message="Starting")
+        )
 
         if ctx.cancel_event.is_set():
             return
@@ -185,11 +187,15 @@ class AgentAdapter:
 
         yield ThinkingEndEvent(
             run_id=ctx.run_id,
-            payload=ThinkingEndPayload(summary="Reasoning complete" if emitted_any_thinking else None),
+            payload=ThinkingEndPayload(
+                summary="Reasoning complete" if emitted_any_thinking else None
+            ),
         )
         yield FinalAnswerEvent(
             run_id=ctx.run_id,
-            payload=FinalAnswerPayload(answer=clean_answer or result.output, artifact_ids=artifact_ids),
+            payload=FinalAnswerPayload(
+                answer=clean_answer or result.output, artifact_ids=artifact_ids
+            ),
         )
 
         # TODO(security): validate artifact payloads before emitting to clients.
@@ -277,8 +283,12 @@ class AgentAdapter:
             or os.getenv("OLLAMA_API_KEY")
         )
 
-    async def _fallback_run(self, request: AgentRunCommand, ctx: RunContext) -> AsyncIterator[AgentEvent]:
-        yield ThinkingStartEvent(run_id=ctx.run_id, payload=ThinkingStartPayload(message="Starting"))
+    async def _fallback_run(
+        self, request: AgentRunCommand, ctx: RunContext
+    ) -> AsyncIterator[AgentEvent]:
+        yield ThinkingStartEvent(
+            run_id=ctx.run_id, payload=ThinkingStartPayload(message="Starting")
+        )
 
         for token in ["Analyzing question... ", "Selecting tools... ", "Preparing response..."]:
             if ctx.cancel_event.is_set():
@@ -288,7 +298,9 @@ class AgentAdapter:
 
         yield ToolCallStartEvent(
             run_id=ctx.run_id,
-            payload=ToolCallStartPayload(tool_name="query_data", arguments={"question": request.question}),
+            payload=ToolCallStartPayload(
+                tool_name="query_data", arguments={"question": request.question}
+            ),
         )
         await asyncio.sleep(0.2)
         yield ToolCallResultEvent(
@@ -321,7 +333,9 @@ class AgentAdapter:
         )
         yield ArtifactPlotEvent(run_id=ctx.run_id, payload=ArtifactPayload(artifact=plot))
 
-        yield ThinkingEndEvent(run_id=ctx.run_id, payload=ThinkingEndPayload(summary="Reasoning complete"))
+        yield ThinkingEndEvent(
+            run_id=ctx.run_id, payload=ThinkingEndPayload(summary="Reasoning complete")
+        )
 
         yield FinalAnswerEvent(
             run_id=ctx.run_id,
