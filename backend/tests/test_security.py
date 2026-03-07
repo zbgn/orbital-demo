@@ -9,15 +9,15 @@ from app.services.artifact_service import ArtifactService, _validate_artifact_ur
 
 
 def test_validate_artifact_url_allows_local_output_path() -> None:
-    assert _validate_artifact_url("/output/charts/revenue.html") == "/output/charts/revenue.html"
+    assert _validate_artifact_url("/artifacts/abc123/content") == "/artifacts/abc123/content"
 
 
 @pytest.mark.parametrize(
     "url",
     [
         "https://evil.example/file.html",
-        "/output/../secrets.txt",
-        "/output/revenue.html?token=abc",
+        "/artifacts/../secrets.txt",
+        "/artifacts/abc123/content?token=abc",
         "/other/revenue.html",
     ],
 )
@@ -94,4 +94,4 @@ async def test_register_output_artifact_accepts_valid_output_file(tmp_path: Path
     artifact = await adapter._register_output_artifact(hint)  # noqa: SLF001
 
     assert artifact.kind == ArtifactKind.PLOT
-    assert artifact.url == "/output/chart.html"
+    assert artifact.url == f"/artifacts/{artifact.artifact_id}/content"

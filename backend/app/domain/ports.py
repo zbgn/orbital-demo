@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Protocol
 
 from app.application.commands import AgentRunCommand
@@ -33,7 +34,20 @@ class ArtifactRepository(Protocol):
         source_tool: str,
     ) -> Artifact: ...
 
+    async def register_generated_file(
+        self,
+        *,
+        kind: ArtifactKind,
+        title: str,
+        mime_type: str,
+        file_path: Path,
+        inline_data: dict | list | str | None = None,
+        source_tool: str,
+    ) -> Artifact: ...
+
     async def get(self, artifact_id: str) -> Artifact | None: ...
+
+    async def get_file_path(self, artifact_id: str) -> Path | None: ...
 
 
 class ReplayStore(Protocol):

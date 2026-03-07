@@ -6,7 +6,6 @@ import sys
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
 
 from dotenv import load_dotenv
 
@@ -205,7 +204,7 @@ class AgentAdapter:
         output_root = self._settings.output_dir.resolve()
         joined = self._resolve_output_path(str(hint.relative_output_path).strip())
         try:
-            rel_under_output = joined.relative_to(output_root)
+            joined.relative_to(output_root)
         except ValueError as exc:
             msg = "Artifact path is outside APP_OUTPUT_DIR."
             raise ValueError(msg) from exc
@@ -226,15 +225,13 @@ class AgentAdapter:
             msg = f"Unexpected artifact mime_type for {kind}: {hint.mime_type}"
             raise ValueError(msg)
 
-        rel_url = quote(rel_under_output.as_posix(), safe="/")
-        url = f"/output/{rel_url}"
         inline_data = await self._load_plotly_inline_data(hint)
 
-        return await self._artifact_service.register_url(
+        return await self._artifact_service.register_generated_file(
             kind=kind,
             title=hint.title,
             mime_type=expected_mime,
-            url=url,
+            file_path=joined,
             inline_data=inline_data,
             source_tool="visualize",
         )

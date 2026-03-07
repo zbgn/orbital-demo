@@ -14,6 +14,7 @@ uv run uvicorn app.main:app --reload
 - `GET /health`
 - `GET /version`
 - `POST /agent/run` (SSE stream)
+- `GET /artifacts/{artifact_id}/content` (serves generated file artifacts)
 
 ## Architecture (Hexagonal)
 
@@ -79,7 +80,7 @@ This take-home backend implements baseline enforceable controls for artifacts:
 	- External schemes/hosts are rejected.
 	- Query strings/fragments and traversal-like paths are rejected.
 - Plot/file serving assumptions:
-	- Backend serves output files via FastAPI static mount at `/output`.
+	- Backend serves generated artifacts via API endpoint (`/artifacts/{artifact_id}/content`).
 	- Current contract allows plot artifacts as `.html` (`text/html`) and table artifacts as `.csv` (`text/csv`).
 	- Frontend rendering is assumed to treat plot/file artifacts as trusted output from local tool execution in this case environment.
 
@@ -94,3 +95,8 @@ Non-goals for this take-home scope:
 - Full code sandboxing/isolation engine
 - Malware/content scanning pipeline for generated files
 - Multi-tenant trust boundaries and per-user filesystem isolation
+
+## Demo Storage Note
+
+For this demo, artifact metadata and file-path mappings are kept in memory and files are read from local disk on request.
+For production, use a database/object-storage backed artifact registry (with retention, integrity checks, and per-tenant authorization).
